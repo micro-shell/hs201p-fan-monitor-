@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 import ctypes
 import fcntl
 import os
@@ -32,38 +33,27 @@ class SMBusIoctlData(ctypes.Structure):
 
 
 def main():
-    print("=== HS-201P I2C Diagnostic ===", flush=True)
+    print("=== HS-201P SMBus One-Shot Diagnostic ===", flush=True)
 
-    if not os.path.exists(DEVICE):
-        print("I2C device: missing", flush=True)
-        return 1
-
-    enabled = os.environ.get("ENABLE_SMBUS_READ", "0") == "1"
-
-    if not enabled:
-        try:
-            fd = os.open(DEVICE, os.O_RDONLY | os.O_CLOEXEC)
-            os.close(fd)
-            print("I2C read-only open: OK", flush=True)
-        except OSError as exc:
-            print(f"I2C open failed: {exc}", flush=True)
-            return 1
-
-        print("SMBus transaction: disabled", flush=True)
+    if os.environ.get("ENABLE_SMBUS_READ") != "1":
+        print("SMBus transaction disabled", flush=True)
         return 0
 
-    print("SMBus single-read test: enabled", flush=True)
+    if not os.path.exists(DEVICE):
+        print("I2C device missing", flush=True)
+        return 1
 
     try:
         fd = os.open(DEVICE, os.O_RDWR | os.O_CLOEXEC)
     except OSError as exc:
-        print(f"I2C open failed: {exc}", flush=True)
+        print(f"Cannot open I2C device: {exc}", flush=True)
         return 1
 
     try:
         fcntl.ioctl(fd, I2C_SLAVE, ADDRESS)
 
         data = SMBusData()
+
         request = SMBusIoctlData(
             read_write=I2C_SMBUS_READ,
             command=REGISTER,
@@ -88,8 +78,8 @@ def main():
         if result < 0:
             err = ctypes.get_errno()
             print(
-                f"SMBus read failed: errno={err} "
-                f"({os.strerror(err)})",
+                f"SMBus read failed: errno={err}, "
+                f"{os.strerror(err)}",
                 flush=True,
             )
             return 1
@@ -98,17 +88,18 @@ def main():
         percent = round(value * 100 / 255)
 
         print("SMBus read: OK", flush=True)
-        print(f"Device address: 0x{ADDRESS:02X}", flush=True)
-        print(f"Register: 0x{REGISTER:02X}", flush=True)
+        print(f"Address: 0x{ADDRESS:02X}", flush=True)
+        print(f"Command: 0x{REGISTER:02X}", flush=True)
         print(f"Raw byte: 0x{value:02X} ({value})", flush=True)
-        print(f"Equivalent control percent: {percent}%", flush=True)
-        print("This is NOT actual fan RPM.", flush=True)
+        print(f"Equivalent control value: {percent}%", flush=True)
+        print("This is not actual fan RPM.", flush=True)
 
         return 0
 
     except OSError as exc:
         print(f"I2C operation failed: {exc}", flush=True)
         return 1
+
     finally:
         os.close(fd)
 
