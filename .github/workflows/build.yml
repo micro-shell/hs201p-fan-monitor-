@@ -31,4 +31,4 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
-          tags: ghcr.io/micro-shell/hs201p-fan-monitor:0.1.4
+          tags: ghcr.io/micro-shell/hs201p-fan-monitor:0.1.5
