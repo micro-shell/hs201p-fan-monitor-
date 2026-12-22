@@ -1,3 +1,4 @@
+
 name: Build HS-201P Fan Monitor
 
 on:
@@ -12,6 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,4 +31,4 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
-          tags: ghcr.io/micro-shell/hs201p-fan-monitor:0.1.3
+          tags: ghcr.io/micro-shell/hs201p-fan-monitor:0.1.4
