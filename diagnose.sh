@@ -10,7 +10,7 @@ while true; do
 
     if [ -c /dev/i2c-0 ]; then
         echo "I2C device: present"
-        if ( exec 3&lt;/dev/i2c-0 ); then
+        if ( exec 3</dev/i2c-0 ); then
             echo "I2C read-only open: OK"
         else
             echo "I2C read-only open: FAILED"
