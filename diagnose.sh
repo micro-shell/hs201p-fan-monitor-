@@ -7,7 +7,7 @@ MODE="${DIAGNOSTIC_MODE:-monitor}"
 if [ "$MODE" = "once" ]; then
     echo "One-shot SMBus read mode"
     echo "Target: /dev/i2c-0, 0x54, 0xF0"
-    python3 /fan_read.py
+    ENABLE_SMBUS_READ=1 python3 /fan_read.py
     result=$?
     echo "One-shot test exit code: $result"
     exit "$result"
