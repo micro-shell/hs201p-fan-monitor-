@@ -1,14 +1,26 @@
 #!/bin/sh
 
-echo "=== HS-201P Fan Monitor v0.1.4 ==="
+echo "=== HS-201P Fan Monitor v0.1.5 ==="
 echo "Monitoring mode"
 
-trap 'echo "Monitor stopped"; exit 0' TERM INT
+running=1
+sleep_pid=""
+
+stop_monitor() {
+    echo "Stopping monitor..."
+    running=0
+
+    if [ -n "$sleep_pid" ]; then
+        kill "$sleep_pid" 2>/dev/null || true
+    fi
+}
+
+trap 'stop_monitor' TERM INT
 
 echo "=== Initial I2C diagnostic ==="
 python3 /fan_read.py || echo "I2C diagnostic reported a failure"
 
-while true; do
+while [ "$running" -eq 1 ]; do
     echo "=== $(date -u '+%Y-%m-%d %H:%M:%S UTC') ==="
 
     if [ -c /dev/i2c-0 ]; then
@@ -20,6 +32,7 @@ while true; do
     found=0
 
     for h in /sys/class/hwmon/hwmon*; do
+        [ "$running" -eq 1 ] || break
         [ -f "$h/name" ] || continue
         [ "$(cat "$h/name")" = "coretemp" ] || continue
 
@@ -48,5 +61,14 @@ while true; do
     [ "$found" -eq 1 ] || echo "CPU sensor: not found"
 
     echo "=== Check complete ==="
-    sleep 30
+
+    [ "$running" -eq 1 ] || break
+
+    sleep 30 &
+    sleep_pid=$!
+    wait "$sleep_pid" || true
+    sleep_pid=""
 done
+
+echo "Monitor stopped cleanly"
+exit 0
