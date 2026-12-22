@@ -1,0 +1,22 @@
+name: "HS-201P Fan Monitor"
+version: "0.1.7"
+slug: "hs201p_fan_monitor"
+description: "CPU monitoring and optional one-shot SMBus diagnostics"
+arch:
+  - amd64
+image: "ghcr.io/micro-shell/hs201p-fan-monitor"
+startup: application
+boot: manual_only
+init: false
+timeout: 20
+
+devices:
+  - /dev/i2c-0
+
+options:
+  diagnostic_mode: "monitor"
+  confirm_hardware_read: false
+
+schema:
+  diagnostic_mode: "list(monitor|once)"
+  confirm_hardware_read: "bool"
